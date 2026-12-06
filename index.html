@@ -1,1 +1,43 @@
-
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f3e8">
+<meta name="description" content="用動物圖卡、台語真人錄音和小測驗來練習臺灣台語。">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>𠢕講台語｜動物篇</title>
+<style>
+:root{color-scheme:light;--ink:#20382e;--muted:#52665b;--green:#1d6148;--paper:#f7f3e8;--line:#d8dfd3;--white:#fffdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+.wrap{width:min(67rem,100% - 2rem);margin:auto}header{background:#183d31;color:white;padding:2.6rem 0 2.3rem}header p{margin:0;color:#d0e8d8}h1{font-size:clamp(2.65rem,8vw,5rem);line-height:1.08;margin:.2em 0 .25em;letter-spacing:.03em}h2{font-size:1.6rem;margin:0 0 .7rem}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;padding:1rem 0;color:var(--muted)}.stats strong{color:var(--ink)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;margin-bottom:1.4rem}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--white);min-height:44px;border-radius:.9rem;padding:.55rem .8rem}button:focus-visible,a:focus-visible{outline:3px solid #a64f15;outline-offset:3px}button:hover:not(:disabled){box-shadow:0 0 0 2px #8bb49d}button:disabled{cursor:default}
+nav button[aria-current],.primary{background:var(--green);color:white;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));gap:.85rem}.card,.panel{background:var(--white);border:1px solid var(--line);border-radius:1.2rem;padding:.75rem}.flip{display:grid;place-content:center;justify-items:center;width:100%;min-height:8rem;gap:.25rem;background:#e7eee0;border:0}.card:nth-child(3n+2) .flip{background:#f4e6cb}.card:nth-child(3n+3) .flip{background:#edebf5}.art{font-size:3.4rem;line-height:1.2}.word{font-size:1.35rem;font-weight:750}.roman{color:var(--muted)}.card .play{width:100%;margin-top:.55rem}
+.panel{max-width:44rem;margin:auto;padding:clamp(1rem,4vw,2rem)}.prompt{display:grid;place-items:center;min-height:6rem;background:#e7eee0;border-radius:.9rem;margin:1rem 0}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem}.answers button{display:grid;place-items:center;min-height:4.1rem}.answers .right{background:#d2ecd9;border-color:#497f5e}.answers .wrong{background:#fae3db;border-color:#ac533d}.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}p{margin:.45rem 0 .9rem}progress{width:100%;accent-color:var(--green)}footer{font-size:.88rem;padding:1.5rem 0 2rem;color:var(--muted)}a{color:var(--green)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:540px){nav{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script src="./animals.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><p>臺灣台語 · 動物篇</p><h1>𠢕講台語</h1><p>逐工學一寡，台語愈講愈好。</p></div></header>
+<div class="wrap">
+<section id="stats" class="stats" aria-label="學習紀錄"></section>
+<nav aria-label="學習模式">
+<button data-mode="cards" aria-current="page">動物圖卡</button>
+<button data-mode="listen">聽音選圖</button>
+<button data-mode="picture">看圖猜台語</button>
+<button data-mode="review">錯題複習</button>
+</nav>
+<main id="main"></main>
+<p id="audio-status" role="status"></p>
+<p id="storage-status" role="status"></p>
+<footer>詞目、台羅與原始錄音來源為 <a href="https://sutian.moe.edu.tw/zh-hant/">教育部《臺灣台語常用詞辭典》</a>，採用 <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/">CC BY-ND 3.0 臺灣</a>。<a href="https://sutian.moe.edu.tw/zh-hant/piantsip/pankhuan-singbing/">辭典授權聲明</a></footer>
+</div>
+<noscript>請開啟 JavaScript 以使用圖卡和測驗。</noscript>
+</body>
+</html>
