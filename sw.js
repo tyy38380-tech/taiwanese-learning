@@ -1,9 +1,9 @@
 'use strict';
 
 const prefix = 'gau-kong-taigi-animals-';
-const cacheName = prefix + 'v1';
+const cacheName = prefix + 'v2';
 const audio = ['dog', 'cat', 'chicken', 'duck', 'pig', 'cow', 'goat', 'horse', 'rabbit', 'tiger'];
-const assets = ['./index.html', './animals.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+const assets = ['./index.html', './lessons.js', './lesson-animals.js', './lesson-fruit.js', './lesson-vegetables.js', './lesson-living.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   ...audio.map(id => './audio/' + id + '.mp3')];
 
 self.addEventListener('install', event => {

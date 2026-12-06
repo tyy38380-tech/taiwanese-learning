@@ -4,27 +4,54 @@ const main = document.querySelector('#main');
 const stats = document.querySelector('#stats');
 const audioStatus = document.querySelector('#audio-status');
 const storageStatus = document.querySelector('#storage-status');
-const key = 'gau-kong-taigi.animals.v1';
 const audio = new Audio();
 const titles = {listen: '聽音選圖', picture: '看圖猜台語', review: '錯題複習'};
-const byId = new Map(animals.map(animal => [animal.id, animal]));
+const topicTitles = {animals: '動物圖卡', fruit: '水果圖卡', vegetables: '蔬菜圖卡', living: '生活用語圖卡'};
+const topics = document.querySelector('.topics');
+const practiceSize = 10;
+const topicProgress = new Map();
 const flipped = new Set();
+let topic;
+let cards;
+let byId;
+let key;
 let currentMode = 'cards';
 let round;
 let playback = 0;
-let memory = {seen: [], missed: [], total: 0, correct: 0};
+let memory;
 
-try {
-  const saved = JSON.parse(localStorage.getItem(key));
-  if (saved) {
-    for (const field of ['seen', 'missed']) {
-      if (Array.isArray(saved[field])) memory[field] = [...new Set(saved[field].filter(id => byId.has(id)))];
+function loadProgress() {
+  const progress = {seen: [], missed: [], total: 0, correct: 0};
+  storageStatus.textContent = '';
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved) {
+      for (const field of ['seen', 'missed']) {
+        if (Array.isArray(saved[field])) progress[field] = [...new Set(saved[field].filter(id => byId.has(id)))];
+      }
+      if (Number.isSafeInteger(saved.total) && saved.total >= 0) progress.total = saved.total;
+      if (Number.isSafeInteger(saved.correct) && saved.correct >= 0 && saved.correct <= progress.total) progress.correct = saved.correct;
     }
-    if (Number.isSafeInteger(saved.total) && saved.total >= 0) memory.total = saved.total;
-    if (Number.isSafeInteger(saved.correct) && saved.correct >= 0 && saved.correct <= memory.total) memory.correct = saved.correct;
+  } catch {
+    storageStatus.textContent = '目前無法讀取本機學習紀錄。';
   }
-} catch {
-  storageStatus.textContent = '目前無法讀取本機學習紀錄。';
+  return progress;
+}
+
+function switchTopic(nextTopic, focusHeading = true) {
+  if (!Object.hasOwn(lessons, nextTopic) || nextTopic === topic) return;
+  topic = nextTopic;
+  key = 'gau-kong-taigi.' + topic + '.v1';
+  cards = lessons[topic];
+  byId = new Map(cards.map(card => [card.id, card]));
+  flipped.clear();
+  if (!topicProgress.has(topic)) topicProgress.set(topic, loadProgress());
+  memory = topicProgress.get(topic);
+  topics.querySelectorAll('[data-topic]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.topic === topic));
+  });
+  showStats();
+  start('cards', focusHeading);
 }
 
 function save() {
@@ -39,7 +66,7 @@ function save() {
 
 function showStats() {
   const accuracy = memory.total ? Math.round(memory.correct / memory.total * 100) + '%' : '—';
-  stats.innerHTML = '<span>已翻閱 <strong>' + memory.seen.length + ' / ' + animals.length +
+  stats.innerHTML = '<span>已翻閱 <strong>' + memory.seen.length + ' / ' + cards.length +
     '</strong></span><span>累計正確率 <strong>' + accuracy +
     '</strong></span><span>待複習 <strong>' + memory.missed.length + ' 題</strong></span>';
 }
@@ -63,7 +90,8 @@ async function play(id, activeRound) {
   const request = ++playback;
   audioStatus.textContent = '';
   try {
-    audio.src = './audio/' + id + '.mp3';
+    const recording = recordings[topic][id];
+    audio.src = recording ? 'data:audio/mpeg;base64,' + recording : './audio/' + id + '.mp3';
     await audio.play();
     if (request === playback && activeRound && round === activeRound && !round.heard) {
       round.heard = true;
@@ -74,13 +102,16 @@ async function play(id, activeRound) {
   }
 }
 
-function art(animal) {
-  return '<span class="art" role="img" aria-label="' + animal.word + '">' + animal.icon + '</span>';
+function art(card, imagePrompt = false) {
+  const icon = card.icon ? '<span class="art" aria-hidden="true">' + card.icon + '</span>' : '';
+  const labelClass = imagePrompt && card.icon && topic !== 'living' ? 'sr' : 'cue-label';
+  return '<span class="cue">' + icon + '<span class="' + labelClass + '">' + card.label + '</span></span>';
 }
 
 function showCards() {
-  main.innerHTML = '<h2 tabindex="-1">動物圖卡</h2><p>點一下翻卡看台語，再聽錄音跟讀。</p><div class="grid">' +
-    animals.map(animal => {
+  main.innerHTML = '<h2 tabindex="-1">' + topicTitles[topic] + '</h2><p>點一下翻卡看台語，再聽錄音跟讀。測驗每輪抽 ' +
+    practiceSize + ' 題。</p><div class="grid">' +
+    cards.map(animal => {
       const back = flipped.has(animal.id);
       return '<article class="card"><button class="flip" data-flip="' + animal.id +
         '" aria-pressed="' + back + '">' + (back
@@ -91,7 +122,7 @@ function showCards() {
     }).join('') + '</div>';
 }
 
-function start(mode) {
+function start(mode, focusHeading = true) {
   stopAudio();
   currentMode = mode;
   document.querySelectorAll('nav button').forEach(button => {
@@ -100,10 +131,11 @@ function start(mode) {
   });
   if (mode === 'cards') showCards();
   else {
-    round = {items: shuffle(mode === 'review' ? memory.missed.map(id => byId.get(id)) : animals), index: 0, score: 0};
+    const items = mode === 'review' ? shuffle(memory.missed.map(id => byId.get(id))) : shuffle(cards).slice(0, practiceSize);
+    round = {items, index: 0, score: 0};
     showQuestion();
   }
-  main.querySelector('h2').focus();
+  if (focusHeading) main.querySelector('h2').focus();
 }
 
 function showQuestion() {
@@ -120,17 +152,17 @@ function showQuestion() {
 
   const target = items[index];
   const listening = currentMode === 'listen';
-  const options = shuffle([target, ...shuffle(animals.filter(animal => animal !== target)).slice(0, 3)]);
+  const options = shuffle([target, ...shuffle(cards.filter(card => card !== target && card.roman !== target.roman)).slice(0, 3)]);
   round.answered = false;
   round.heard = false;
   main.innerHTML = '<section class="panel">' + heading +
     '<p>第 ' + (index + 1) + ' / ' + items.length + ' 題</p><progress aria-label="測驗進度" max="' + items.length + '" value="' + index + '"></progress>' +
     '<div class="prompt">' + (listening
       ? '<button class="primary" data-listen>播放題目</button>'
-      : art(target)) + '</div><p>' + (listening ? '聽完錄音，選出對應的動物。' : '這隻動物的台語怎麼說？') +
+      : art(target, true)) + '</div><p>' + (listening ? '聽完錄音，選出對應的圖卡。' : '這張圖卡的台語怎麼說？') +
     '</p><div class="answers">' + options.map(animal =>
       '<button data-answer="' + animal.id + '"' + (listening ? ' disabled' : '') + '>' +
-      (listening ? art(animal) : '<strong>' + animal.word + '</strong><span lang="nan-Latn">' + animal.roman + '</span>') +
+      (listening ? art(animal) : '<strong lang="nan-Latn">' + animal.roman + '</strong>') +
       '</button>').join('') + '</div><p id="feedback" role="status"></p>' +
     '<div class="actions" id="question-actions" hidden><button class="primary" data-next>' +
     (index + 1 === items.length ? '看結果' : '下一題') + '</button></div></section>';
@@ -164,6 +196,11 @@ function answer(id) {
   actions.querySelector('[data-next]').focus();
 }
 
+topics.addEventListener('click', event => {
+  const button = event.target.closest('[data-topic]');
+  if (button) switchTopic(button.dataset.topic);
+});
+
 document.querySelector('nav').addEventListener('click', event => {
   const button = event.target.closest('[data-mode]');
   if (button) start(button.dataset.mode);
@@ -192,8 +229,7 @@ main.addEventListener('click', event => {
   }
 });
 
-showStats();
-showCards();
+switchTopic('animals', false);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(error => console.warn(error)));
 }
