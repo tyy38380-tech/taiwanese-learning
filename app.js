@@ -103,9 +103,16 @@ async function play(id, activeRound) {
 }
 
 function art(card, imagePrompt = false) {
-  const icon = card.icon ? '<span class="art" aria-hidden="true">' + card.icon + '</span>' : '';
-  const labelClass = imagePrompt && card.icon && topic !== 'living' ? 'sr' : 'cue-label';
-  return '<span class="cue">' + icon + '<span class="' + labelClass + '">' + card.label + '</span></span>';
+  const picture = pictures[card.id];
+  let visual = card.icon ? '<span class="art" aria-hidden="true">' + card.icon + '</span>' : '';
+  if (picture) {
+    const [sheet, row, column] = picture;
+    const position = (column * 100 / 3) + '% ' + (row * 100 / 3) + '%';
+    visual = '<span class="card-picture" aria-hidden="true" style="background-image:url(./' +
+      sheet + ');background-position:' + position + '"></span>';
+  }
+  const labelClass = imagePrompt && visual && topic !== 'living' && !captionedPictures.has(card.id) ? 'sr' : 'cue-label';
+  return '<span class="cue">' + visual + '<span class="' + labelClass + '">' + card.label + '</span></span>';
 }
 
 function showCards() {

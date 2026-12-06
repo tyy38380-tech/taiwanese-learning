@@ -12,7 +12,7 @@
 :root{color-scheme:light;--ink:#20382e;--muted:#52665b;--green:#1d6148;--paper:#f7f3e8;--line:#d8dfd3;--white:#fffdf8}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
 .wrap{width:min(67rem,100% - 2rem);margin:auto}header{background:#183d31;color:white;padding:2.6rem 0 2.3rem}header p{margin:0;color:#d0e8d8}h1{font-size:clamp(2.65rem,8vw,5rem);line-height:1.08;margin:.2em 0 .25em;letter-spacing:.03em}h2{font-size:1.6rem;margin:0 0 .7rem}
-.topics{padding-top:1rem;display:flex;gap:.55rem;flex-wrap:wrap}.topics button[aria-pressed=true]{background:#d8e9d9;border-color:#5b8a72}.cue{display:grid;justify-items:center;gap:.25rem;text-align:center}.cue-label{font-weight:700}.answers button{min-width:0;overflow-wrap:anywhere}.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;padding:1rem 0;color:var(--muted)}.stats strong{color:var(--ink)}
+.topics{padding-top:1rem;display:flex;gap:.55rem;flex-wrap:wrap}.topics button[aria-pressed=true]{background:#d8e9d9;border-color:#5b8a72}.cue{display:grid;justify-items:center;gap:.25rem;text-align:center}.cue-label{font-weight:700}.card-picture{display:block;width:min(7.5rem,100%);aspect-ratio:1;background-repeat:no-repeat;background-size:400% 400%;background-color:#fffdf7;border-radius:.8rem}.prompt .cue,.answers .cue{width:100%;padding:.5rem}.prompt .card-picture{width:min(11rem,100%)}.answers .card-picture{width:min(6.2rem,100%)}.flip .cue{width:100%;min-width:0}.flip:has(.card-picture){display:flex;align-items:center;justify-content:center}.answers button{min-width:0;overflow-wrap:anywhere}.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;padding:1rem 0;color:var(--muted)}.stats strong{color:var(--ink)}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;margin-bottom:1.4rem}
 button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--white);min-height:44px;border-radius:.9rem;padding:.55rem .8rem}button:focus-visible,a:focus-visible{outline:3px solid #a64f15;outline-offset:3px}button:hover:not(:disabled){box-shadow:0 0 0 2px #8bb49d}button:disabled{cursor:default}
 nav button[aria-current],.primary{background:var(--green);color:white;border-color:var(--green)}
@@ -25,6 +25,7 @@ nav button[aria-current],.primary{background:var(--green);color:white;border-col
 <script src="./lesson-fruit.js" defer></script>
 <script src="./lesson-vegetables.js" defer></script>
 <script src="./lesson-living.js" defer></script>
+<script src="./pictures.js" defer></script>
 <script src="./app.js" defer></script>
 </head>
 <body>
@@ -46,7 +47,7 @@ nav button[aria-current],.primary{background:var(--green);color:white;border-col
 <main id="main"></main>
 <p id="audio-status" role="status"></p>
 <p id="storage-status" role="status"></p>
-<footer>詞目、台羅與原始錄音來源為 <a href="https://sutian.moe.edu.tw/zh-hant/">教育部《臺灣台語常用詞辭典》</a>，採用 <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/">CC BY-ND 3.0 臺灣</a>。<a href="https://sutian.moe.edu.tw/zh-hant/piantsip/pankhuan-singbing/">辭典授權聲明</a></footer>
+<footer>詞目、台羅與原始錄音來源為 <a href="https://sutian.moe.edu.tw/zh-hant/">教育部《臺灣台語常用詞辭典》</a>，採用 <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/">CC BY-ND 3.0 臺灣</a>。<a href="https://sutian.moe.edu.tw/zh-hant/piantsip/pankhuan-singbing/">辭典授權聲明</a>。部分圖卡使用 AI 生成的教材示意圖。</footer>
 </div>
 <noscript>請開啟 JavaScript 以使用圖卡和測驗。</noscript>
 </body>

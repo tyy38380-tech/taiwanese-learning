@@ -1,15 +1,16 @@
 'use strict';
 
 const prefix = 'gau-kong-taigi-animals-';
-const cacheName = prefix + 'v2';
+const cacheName = prefix + 'v3';
 const audio = ['dog', 'cat', 'chicken', 'duck', 'pig', 'cow', 'goat', 'horse', 'rabbit', 'tiger'];
-const assets = ['./index.html', './lessons.js', './lesson-animals.js', './lesson-fruit.js', './lesson-vegetables.js', './lesson-living.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+const assets = ['./index.html', './lessons.js', './pictures.js', './lesson-animals.js', './lesson-fruit.js', './lesson-vegetables.js', './lesson-living.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+  ...['fruit1', 'fruit2', 'fruit3', 'veg1', 'veg2', 'veg3', 'living1', 'living2', 'animal', 'extra'].map(sheet => './cards-' + sheet + '.jpg'),
   ...audio.map(id => './audio/' + id + '.mp3')];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(
     assets.map(path => new Request(path, {cache: 'reload'}))
-  )));
+  )).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
